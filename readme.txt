@@ -4,7 +4,7 @@ Tags: unused media, unused images, media library, cleanup, attachments
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 1.3.0
+Stable tag: 1.3.1
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -139,6 +139,9 @@ Write to the address on [freshet.studio/support](https://freshet.studio/support?
 6. The Media Library list view with the Usage column and the usage status filter, including files attached to a page and still referenced nowhere.
 
 == Changelog ==
+
+= 1.3.1 =
+* **"Content has changed since" now notices more than a post being saved.** The note under the last scan only heard edits made in the post editor, so an import, a category description, a custom field, a widget or a setting changed after the scan left it saying the results were current. It now hears a change to anything the scan reads — posts and their fields, categories and tags, settings, user profiles and comments — including deletions. WordPress's own housekeeping, the kind it does while a page is merely open, is left out so the note still means something. A change made by a direct database query, outside WordPress, is still not seen.
 
 = 1.3.0 =
 * **A file is no longer offered for deletion on the strength of an old reading.** A scan reads the site's content once and then answers file by file out of that reading, and nothing checked how old it was. A scan resumed days later finished onto it, a Reset left the previous scan's unused files ticked and ready, and **Check usage** and the check made in the instant before a delete answered out of it too — so a file put on a page since could read unused and go. Now a scan left idle for more than a day reads the site again when you resume it (`freshet_unusedmedia_index_max_age` sets the window), a file whose reading was reset shows what it is waiting for instead of a checkbox, a file uploaded after the reading was taken is asked of the site, **Check usage** and the re-check before a delete always ask the site itself, and both tabs say when the reading was taken.

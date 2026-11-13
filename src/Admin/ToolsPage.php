@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace FreshetUnusedMedia\Admin;
 
+use FreshetUnusedMedia\Scan\ContentChanged;
 use FreshetUnusedMedia\Scan\FileClaims;
 use FreshetUnusedMedia\Scan\FileGroups;
 use FreshetUnusedMedia\Scan\FileSize;
@@ -687,7 +688,7 @@ final class ToolsPage
                 number_format_i18n($last['scanned'])
             );
 
-            $changedAt = (int) get_option('freshet_unusedmedia_content_changed_at', 0);
+            $changedAt = (int) get_option(ContentChanged::OPTION, 0);
 
             // **Against the reading, not against the finish** (freshet-423).
             // The verdicts answer out of the content read at phase one, and the

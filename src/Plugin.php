@@ -11,6 +11,7 @@ use FreshetUnusedMedia\Admin\MediaColumn;
 use FreshetUnusedMedia\Admin\OrphanExport;
 use FreshetUnusedMedia\Admin\OwnScreenNotices;
 use FreshetUnusedMedia\Admin\ToolsPage;
+use FreshetUnusedMedia\Scan\ContentChanged;
 use FreshetUnusedMedia\Scan\ResultStore;
 use FreshetUnusedMedia\Scan\Scanner;
 use FreshetUnusedMedia\Scan\ScanState;
@@ -52,14 +53,9 @@ final class Plugin
             Extension\Bootstrap::boot($store, $scanner, $state, $metaBox);
         }
 
-        // Cheap staleness marker: any content save may change usage.
-        add_action('save_post', static function (int $postId): void {
-            if (wp_is_post_revision($postId) || wp_is_post_autosave($postId) || get_post_type($postId) === 'attachment') {
-                return;
-            }
-
-            update_option('freshet_unusedmedia_content_changed_at', time(), false);
-        });
+        // Cheap staleness marker: any write to a table a detector reads may
+        // change usage (freshet-437).
+        (new ContentChanged())->hooks();
     }
 
     public static function boot(): self

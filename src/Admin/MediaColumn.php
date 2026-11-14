@@ -26,7 +26,7 @@ final class MediaColumn
         add_filter('manage_media_columns', [$this, 'addColumn']);
         add_action('manage_media_custom_column', [$this, 'renderColumn'], 10, 2);
         add_filter('media_row_actions', [$this, 'rowActions'], 10, 2);
-        add_action('restrict_manage_posts', [$this, 'filterDropdown'], 10, 2);
+        add_action('restrict_manage_posts', [$this, 'filterDropdown']);
         add_filter('posts_where', [$this, 'applyFilter'], 10, 2);
         add_filter('the_posts', [$this, 'primeGroups'], 10, 2);
         add_action('admin_enqueue_scripts', [$this, 'enqueue']);
@@ -38,7 +38,7 @@ final class MediaColumn
             return;
         }
 
-        $isAttachmentEdit = $hookSuffix === 'post.php' && get_post_type((int) ($_GET['post'] ?? 0)) === 'attachment'; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only screen detection.
+        $isAttachmentEdit = $hookSuffix === 'post.php' && get_post_type(absint(wp_unslash($_GET['post'] ?? 0))) === 'attachment'; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only screen detection.
 
         if ($hookSuffix === 'upload.php' || $isAttachmentEdit) {
             Assets::enqueue();

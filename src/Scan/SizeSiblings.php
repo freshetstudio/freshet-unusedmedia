@@ -132,6 +132,7 @@ final class SizeSiblings
         // at all — an offload plugin that keeps its wrapper active reads its own
         // remote directory through this call and the disk read simply works.
         // What matters is the answer, not the shape of the path.
+        // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- the path can vanish between listing and reading; the result is checked against false, which is the error handling.
         if (!@is_dir($dir)) {
             ++self::$unread;
 
@@ -143,6 +144,7 @@ final class SizeSiblings
         // sorted where it is stored (OrphanSizes::record()). Sorting here is a
         // sort of every name in the directory — up to six figures of them on a
         // flat uploads tree — for an order nothing reads.
+        // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- the path can vanish between listing and reading; the result is checked against false, which is the error handling.
         $entries = @scandir($dir, SCANDIR_SORT_NONE);
 
         if ($entries === false) {

@@ -713,6 +713,7 @@ final class FileClaims
         $after = 0;
 
         while (true) {
+            // phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- placeholder carried by the fragment; value bound. $where[0] is one of two literals above, each carrying its own %s, and $where[1] is the value bound to it.
             $sql = $wpdb->prepare(
                 "SELECT m.meta_id, m.post_id, m.meta_key, m.meta_value, f.meta_value AS fc_file FROM {$wpdb->postmeta} m"
                 . " INNER JOIN {$wpdb->postmeta} f ON f.post_id = m.post_id AND f.meta_key = %s"
@@ -725,8 +726,9 @@ final class FileClaims
                 $after,
                 self::METADATA_PAGE
             );
+            // phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber
 
-            // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery -- prepared above; one read per page of one directory, and only for a directory being scanned or deleted from.
+            // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery, PluginCheck.Security.DirectDB.UnescapedDBParameter -- prepared above; one read per page of one directory, and only for a directory being scanned or deleted from.
             $rows = Db::rows('file claims', $wpdb->get_results($sql, ARRAY_A));
 
             if ($rows === []) {

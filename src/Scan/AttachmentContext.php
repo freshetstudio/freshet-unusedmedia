@@ -52,7 +52,7 @@ final class AttachmentContext
 
         return new self(
             id: $id,
-            parentId: (int) (get_post($id)?->post_parent ?? 0),
+            parentId: (int) (get_post($id)->post_parent ?? 0),
             basenames: $names,
             queryIds: $shared ? SharedReads::ids() : [$id],
             queryBasenames: $shared ? SharedReads::basenames() : $names,
@@ -160,6 +160,7 @@ final class AttachmentContext
             }
 
             foreach ((array) ($meta['sizes'] ?? []) as $size) {
+                // @phpstan-ignore function.alreadyNarrowedType (stored metadata, not the shape core writes: an import or another plugin can leave anything here)
                 if (!is_array($size)) {
                     continue;
                 }
@@ -269,7 +270,7 @@ final class AttachmentContext
                 $names[] = $encoded;
             }
 
-            $json = json_encode($name);
+            $json = wp_json_encode($name);
 
             if (is_string($json)) {
                 $json = trim($json, '"');

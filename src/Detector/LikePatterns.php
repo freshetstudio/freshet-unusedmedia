@@ -1071,6 +1071,7 @@ final class LikePatterns
         }
 
         if (is_serialized($value)) {
+            // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.serialize_unserialize, WordPress.PHP.NoSilencedErrors.Discouraged -- allowed_classes => false, so no object can be built; a malformed value returns false and is read as the raw string below.
             $data = @unserialize(trim($value), ['allowed_classes' => false]);
             $decoded = $data === false ? $value : $data;
         } else {

@@ -178,6 +178,10 @@ final class AttachmentMetaBox
         $stated = [];
         $possible = [];
 
+        // Only what this viewer could open is listed; the rest is counted in
+        // one line at the end (freshet-488, see EvidenceAccess).
+        [$visible, $withheld] = EvidenceAccess::partition($data['refs']);
+
         // Only a guess is collapsed. There are three confidences, not two, and
         // the third is a statement of fact: the upload record says where the
         // file was first attached and is shown *as a record*, not as a use. Put
@@ -185,7 +189,7 @@ final class AttachmentMetaBox
         // stored value that could be this file's ID", which it is not — it is
         // the one line on an unused file's box that was never in doubt
         // (freshet-367 row 6b (5), against the listing shots).
-        foreach ($data['refs'] as $ref) {
+        foreach ($visible as $ref) {
             if ($ref->confidence === Reference::POSSIBLE) {
                 $possible[] = $ref;
             } else {
@@ -194,9 +198,10 @@ final class AttachmentMetaBox
         }
 
         $html = $stated === [] ? '' : $this->list($stated);
+        $withheldLine = EvidenceAccess::withheldLine($withheld);
 
         if ($possible === []) {
-            return $html;
+            return $html . $withheldLine;
         }
 
         // The figure is the whole set's, not this stored slice's: a scan keeps
@@ -209,7 +214,8 @@ final class AttachmentMetaBox
             . esc_html(PossibleOnly::explanation($shown))
             . '</summary>'
             . $this->list($possible)
-            . '</details>';
+            . '</details>'
+            . $withheldLine;
     }
 
     /**
@@ -242,9 +248,13 @@ final class AttachmentMetaBox
      */
     private function siblingEvidence(int $otherId): string
     {
-        $title = get_the_title($otherId);
+        // The other entry's title is shown only to someone who could open it:
+        // an attachment inherits its parent post's status, so a file uploaded
+        // to a private post carries that post's privacy (freshet-488).
+        $readable = EvidenceAccess::isAdmin() || current_user_can('read_post', $otherId);
+        $title = $readable ? get_the_title($otherId) : '';
         $title = $title !== '' ? $title : sprintf('#%d', $otherId);
-        $link = get_edit_post_link($otherId);
+        $link = $readable ? get_edit_post_link($otherId) : null;
 
         $html = '<p class="description">' . sprintf(
             /* translators: %s: link to the other library entry that holds the file */
@@ -266,6 +276,12 @@ final class AttachmentMetaBox
     /** One reference, as a line of escaped HTML. Shared with the Used view. */
     public function renderReference(Reference $ref): string
     {
+        // The lists filter before they get here; this is the backstop, so a
+        // caller that forgot cannot print a title the viewer may not read.
+        if (!EvidenceAccess::canSee($ref)) {
+            return esc_html__('A place your account can\'t open', 'freshet-unused-media');
+        }
+
         $label = self::matchLabel($ref->match);
         $where = $this->whereHtml($ref);
 
@@ -277,7 +293,8 @@ final class AttachmentMetaBox
 
         $detail = '';
 
-        if (in_array($ref->objectType, ['post', 'term', 'user', 'comment'], true) && $ref->detail !== '' && $ref->detail !== $ref->match) {
+        // The meta key is internal naming; only an administrator reads it.
+        if (EvidenceAccess::showsKeys() && in_array($ref->objectType, ['post', 'term', 'user', 'comment'], true) && $ref->detail !== '' && $ref->detail !== $ref->match) {
             $detail = ' <code>' . esc_html($ref->detail) . '</code>';
         }
 

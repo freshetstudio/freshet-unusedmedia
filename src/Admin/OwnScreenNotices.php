@@ -278,6 +278,7 @@ final class OwnScreenNotices
                 $file = (new \ReflectionFunction($callback))->getFileName();
             } elseif ($callback instanceof \Closure) {
                 $file = (new \ReflectionFunction($callback))->getFileName();
+            // @phpstan-ignore identical.alwaysTrue (a hook entry is whatever another plugin registered; a malformed array must fall through to '', not throw)
             } elseif (is_array($callback) && 2 === count($callback)) {
                 $file = (new \ReflectionMethod($callback[0], (string) $callback[1]))->getFileName();
             } elseif (is_object($callback)) {

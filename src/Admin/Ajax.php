@@ -83,6 +83,13 @@ final class Ajax
             wp_send_json_error(['message' => __('Unknown attachment.', 'freshet-unused-media')], 400);
         }
 
+        // Anyone who can upload may ask, so a non-administrator's fresh checks
+        // come out of a per-user budget (freshet-488) — the reply below is
+        // filtered to what they may read, but the scan itself costs the same.
+        if (!EvidenceAccess::spendFreshCheck()) {
+            wp_send_json_error(['message' => EvidenceAccess::budgetSpentMessage()], 429);
+        }
+
         $result = $this->scanner->scan($id, useIndex: false);
 
         // A check that could not read the database has not found this file
@@ -120,6 +127,11 @@ final class Ajax
         $id = absint($_GET['attachment'] ?? 0);
 
         if ($id !== 0 && get_post_type($id) === 'attachment') {
+            // The same budget as check(): the two buttons are one button.
+            if (!EvidenceAccess::spendFreshCheck()) {
+                wp_die(esc_html(EvidenceAccess::budgetSpentMessage()), '', ['response' => 429, 'back_link' => true]);
+            }
+
             $this->scanner->scan($id, useIndex: false);
         }
 

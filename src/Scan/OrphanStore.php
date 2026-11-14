@@ -67,7 +67,7 @@ final class OrphanStore
         $table = self::table();
         $collate = $wpdb->get_charset_collate();
 
-        // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared -- DDL takes no placeholders; the table name is this plugin's own, built from $wpdb->prefix.
+        // phpcs:disable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- DDL takes no placeholders; the table name is this plugin's own, built from $wpdb->prefix.
         $wpdb->query(
             "CREATE TABLE IF NOT EXISTS {$table} (
                 id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
@@ -81,6 +81,7 @@ final class OrphanStore
                 KEY bytes (bytes)
             ) {$collate}"
         );
+        // phpcs:enable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter
 
         Db::assertAnswered('orphan table');
     }
@@ -103,7 +104,7 @@ final class OrphanStore
 
         $table = self::table();
 
-        // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared -- table name is this plugin's own, built from $wpdb->prefix.
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- table name is this plugin's own, built from $wpdb->prefix.
         $wpdb->query("DELETE FROM {$table}");
 
         Db::assertAnswered('orphan reset');
@@ -116,7 +117,7 @@ final class OrphanStore
 
         $table = self::table();
 
-        // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared -- table name is this plugin's own, built from $wpdb->prefix.
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- table name is this plugin's own, built from $wpdb->prefix.
         $wpdb->query("DROP TABLE IF EXISTS {$table}");
     }
 
@@ -140,7 +141,7 @@ final class OrphanStore
 
         $table = self::table();
 
-        // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared -- table name is this plugin's own; the value is bound via prepare().
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- table name is this plugin's own; the value is bound via prepare().
         $wpdb->query($wpdb->prepare("DELETE FROM {$table} WHERE dir = %s", $dir));
 
         Db::assertAnswered('orphan write');
@@ -154,7 +155,7 @@ final class OrphanStore
                 array_push($params, $dir, (string) $file, max(0, (int) $bytes));
             }
 
-            // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared -- placeholders built above, every value bound via prepare().
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, PluginCheck.Security.DirectDB.UnescapedDBParameter -- placeholders built above, every value bound via prepare().
             $wpdb->query($wpdb->prepare("INSERT INTO {$table} (dir, file, bytes) VALUES " . implode(', ', $values), ...$params));
 
             Db::assertAnswered('orphan write');
@@ -174,7 +175,7 @@ final class OrphanStore
 
         $table = self::table();
 
-        // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared -- table name is this plugin's own, built from $wpdb->prefix; no input.
+        // phpcs:disable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- table name is this plugin's own, built from $wpdb->prefix; no input.
         $row = (array) Db::value('orphan summary', $wpdb->get_row(
             "SELECT COUNT(*) AS files, COALESCE(SUM(bytes), 0) AS bytes,
                     COALESCE(SUM(referenced = 1), 0) AS referenced,
@@ -182,6 +183,7 @@ final class OrphanStore
              FROM {$table}",
             ARRAY_A
         ));
+        // phpcs:enable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter
 
         $count = (int) ($row['files'] ?? 0);
         $referenced = (int) ($row['referenced'] ?? 0);
@@ -233,15 +235,16 @@ final class OrphanStore
         };
         $order = $descending ? 'DESC' : 'ASC';
 
-        // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared -- table name is this plugin's own; the filter is one of three literals.
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- table name is this plugin's own; the filter is one of three literals.
         $total = (int) Db::value('orphan listing', $wpdb->get_var("SELECT COUNT(*) FROM {$table} {$where}"));
 
-        // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared -- table name is this plugin's own; filter and order are literals, the window is bound via prepare().
+        // phpcs:disable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- table name is this plugin's own; filter and order are literals, the window is bound via prepare().
         $rows = Db::rows('orphan listing', $wpdb->get_results($wpdb->prepare(
             "SELECT id, dir, file, bytes, referenced, post_ids FROM {$table} {$where} ORDER BY bytes {$order}, id ASC LIMIT %d OFFSET %d",
             max(1, $perPage),
             max(0, ($page - 1) * $perPage)
         ), ARRAY_A));
+        // phpcs:enable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter
 
         return ['rows' => array_map([self::class, 'shape'], $rows), 'total' => $total];
     }
@@ -258,11 +261,12 @@ final class OrphanStore
 
         $table = self::table();
 
-        // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared -- table name is this plugin's own; the id is bound via prepare().
+        // phpcs:disable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- table name is this plugin's own; the id is bound via prepare().
         $row = Db::value('orphan row', $wpdb->get_row($wpdb->prepare(
             "SELECT id, dir, file, bytes, referenced, post_ids FROM {$table} WHERE id = %d",
             $id
         ), ARRAY_A));
+        // phpcs:enable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter
 
         return is_array($row) ? self::shape($row) : null;
     }
@@ -274,7 +278,7 @@ final class OrphanStore
 
         $table = self::table();
 
-        // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared -- table name is this plugin's own; the id is bound via prepare().
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- table name is this plugin's own; the id is bound via prepare().
         $wpdb->query($wpdb->prepare("DELETE FROM {$table} WHERE id = %d", $id));
     }
 
@@ -289,11 +293,12 @@ final class OrphanStore
 
         $table = self::table();
 
-        // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared -- table name is this plugin's own; the limit is bound via prepare().
+        // phpcs:disable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- table name is this plugin's own; the limit is bound via prepare().
         $rows = Db::rows('orphan check', $wpdb->get_results($wpdb->prepare(
             "SELECT id, dir, file, bytes, referenced, post_ids FROM {$table} WHERE referenced IS NULL ORDER BY id ASC LIMIT %d",
             max(1, $limit)
         ), ARRAY_A));
+        // phpcs:enable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter
 
         return array_map([self::class, 'shape'], $rows);
     }
@@ -311,13 +316,14 @@ final class OrphanStore
         $postIds = array_values(array_unique(array_map('intval', $postIds)));
         sort($postIds);
 
-        // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared -- table name is this plugin's own; every value bound via prepare().
+        // phpcs:disable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- table name is this plugin's own; every value bound via prepare().
         $wpdb->query($wpdb->prepare(
             "UPDATE {$table} SET referenced = %d, post_ids = %s WHERE id = %d",
             $postIds === [] ? 0 : 1,
             implode(' ', $postIds),
             $id
         ));
+        // phpcs:enable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter
 
         Db::assertAnswered('orphan check');
     }
@@ -331,12 +337,13 @@ final class OrphanStore
 
         $table = self::table();
 
-        // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared -- table name is this plugin's own; cursor and limit bound via prepare().
+        // phpcs:disable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- table name is this plugin's own; cursor and limit bound via prepare().
         $rows = Db::rows('orphan export', $wpdb->get_results($wpdb->prepare(
             "SELECT id, dir, file, bytes, referenced, post_ids FROM {$table} WHERE id > %d ORDER BY id ASC LIMIT %d",
             $after,
             $limit
         ), ARRAY_A));
+        // phpcs:enable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter
 
         return array_map([self::class, 'shape'], $rows);
     }

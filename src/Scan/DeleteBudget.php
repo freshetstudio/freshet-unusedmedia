@@ -80,6 +80,7 @@ final class DeleteBudget
         // files. `set_time_limit()` restarts the clock as well as raising it,
         // which is why this happens before any work rather than mid-loop.
         if ($limit > 0 && $limit < $want * 2 && function_exists('set_time_limit')) {
+            // phpcs:ignore Squiz.PHP.DiscouragedFunctions.Discouraged -- kept on purpose: a delete batch re-verifies each file before removing it, and the room asked for here is what lets one finish; hosts that disable the function are skipped by the guard above.
             set_time_limit((int) ceil($want * 2));
             $limit = (int) ini_get('max_execution_time');
         }

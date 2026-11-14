@@ -52,7 +52,7 @@ final class UserMetaDetector implements DetectorInterface
                 $nameParams
             );
 
-            // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared -- placeholders built above, all values bound via prepare().
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- placeholders built above, all values bound via prepare().
             return Db::rows($this->id(), $wpdb->get_results($wpdb->prepare($sql, ...$params)));
         });
 

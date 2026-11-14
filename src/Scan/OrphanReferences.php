@@ -113,7 +113,7 @@ final class OrphanReferences
 
         $params = array_merge($revisionParams, $contentParams, $excerptParams);
 
-        // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared -- placeholders built above, all values bound via prepare().
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- placeholders built above, all values bound via prepare().
         $rows = Db::rows('orphan content check', $wpdb->get_results($wpdb->prepare($sql, ...$params)));
 
         $found = [];

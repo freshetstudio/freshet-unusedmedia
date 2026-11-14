@@ -45,10 +45,10 @@ $wpdb->query($wpdb->prepare(
 // options above do — and it holds nothing but what one pass over the corpus
 // found, which the next scan would produce again. The name is spelled out rather
 // than read through the class: nothing loads the autoloader at uninstall.
-// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared -- DDL takes no placeholders; the name is built from $wpdb->prefix.
+// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.SchemaChange -- uninstall drops the plugin's own table; DDL takes no placeholders; the name is built from $wpdb->prefix.
 $wpdb->query('DROP TABLE IF EXISTS ' . $wpdb->prefix . 'freshet_unusedmedia_refs');
 
 // The size files with no original the last scan found (freshet-438) — the same
 // kind of table, holding nothing a scan would not find again.
-// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared -- DDL takes no placeholders; the name is built from $wpdb->prefix.
+// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.SchemaChange -- uninstall drops the plugin's own table; DDL takes no placeholders; the name is built from $wpdb->prefix.
 $wpdb->query('DROP TABLE IF EXISTS ' . $wpdb->prefix . 'freshet_unusedmedia_orphans');

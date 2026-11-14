@@ -111,7 +111,7 @@ final class ToolsPage
         }
 
         // phpcs:disable WordPress.Security.NonceVerification.Recommended -- display-only notice from redirect.
-        $deleted = absint($_GET['freshet_unusedmedia_deleted'] ?? 0);
+        $deleted = absint($_GET['freshet_unusedmedia_deleted']);
         $skipped = absint($_GET['freshet_unusedmedia_skipped'] ?? 0);
         $failed = absint($_GET['freshet_unusedmedia_failed'] ?? 0);
         $remaining = absint($_GET['freshet_unusedmedia_remaining'] ?? 0);
@@ -145,6 +145,8 @@ final class ToolsPage
         // said separately, because the file is not (freshet-436). Same msgid
         // as the delete-all loop's alert ('deleteLeftOnDisk').
         if ($leftOnDisk > 0) {
+            // A notice sentence, not SQL: every input is absint() above and the whole is esc_html()'d where it is printed.
+            // nosemgrep: php.lang.security.injection.tainted-sql-string.tainted-sql-string
             $message .= ' ' . sprintf(
                 /* translators: %s: number of files WordPress could not remove from disk */
                 __('Left on disk: %s — removed from the library, but WordPress could not delete the file, so no space was freed. Check that the uploads folder is writable, or what your offload plugin reports.', 'freshet-unused-media'),
@@ -986,6 +988,8 @@ final class ToolsPage
         // submit, so the form it would otherwise post is irrelevant to it.
         echo '<div class="freshet-unusedmedia-section__heading">';
         // phpcs:disable WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in listHeading().
+        // listHeading() prints a translated string and integers, each escaped; the request only picks the active tab.
+        // nosemgrep: php.lang.security.injection.echoed-request.echoed-request
         echo '<h2>' . $this->listHeading(
             /* translators: %s: number of unused attachments */
             __('Unused files (%s)', 'freshet-unused-media'),
@@ -1300,6 +1304,8 @@ final class ToolsPage
 
         echo '<div class="freshet-unusedmedia-section">';
         // phpcs:disable WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in listHeading().
+        // listHeading() prints a translated string and integers, each escaped; the request only picks the active tab.
+        // nosemgrep: php.lang.security.injection.echoed-request.echoed-request
         echo '<h2>' . $this->listHeading(
             /* translators: %s: number of files whose every library entry is in the trash */
             __('In trash (%s)', 'freshet-unused-media'),
@@ -1671,6 +1677,7 @@ final class ToolsPage
             'total' => $pages,
         ]);
 
+        // @phpstan-ignore function.alreadyNarrowedType (paginate_links() is documented to return string, string[] or nothing)
         if (is_string($links)) {
             echo '<div class="tablenav"><div class="tablenav-pages">' . wp_kses_post($links) . '</div></div>';
         }

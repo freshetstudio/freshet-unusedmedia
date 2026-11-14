@@ -385,7 +385,9 @@ final class FileGroups
 
         $placeholders = implode(', ', array_fill(0, count($keys), '%s'));
 
-        // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders -- rows sharing one file; no WP API groups on _wp_attached_file. Placeholders are counted from the key list and every value is prepared.
+        // A multi-line statement, so disable/enable rather than ignore: an
+        // ignore covers the next line only, and the interpolation is two below.
+        // phpcs:disable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders -- rows sharing one file; no WP API groups on _wp_attached_file. Placeholder carried by the fragment; value bound: one %s per key from array_fill above, every key bound.
         $rows = Db::rows('file grouping', $wpdb->get_results($wpdb->prepare(
             "SELECT p.ID AS fg_id, pm.meta_value AS fg_key FROM {$wpdb->posts} p
              INNER JOIN {$wpdb->postmeta} pm ON pm.post_id = p.ID AND pm.meta_key = %s
@@ -393,6 +395,7 @@ final class FileGroups
              ORDER BY p.ID ASC",
             array_merge([self::META_FILE], $keys)
         ), ARRAY_A));
+        // phpcs:enable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders
 
         $groups = [];
 
@@ -576,7 +579,7 @@ final class FileGroups
 
         if ($status === ResultStore::STATUS_USED && !in_array($attachmentId, $used, true)) {
             $held = self::HELD_SIBLING;
-        } elseif ($status === self::STATUS_UNSCANNED && $trashed !== [] && $live > 0 && $unscanned === 0) {
+        } elseif ($status === self::STATUS_UNSCANNED && $trashed !== [] && $unscanned === 0) {
             // Every live row has a verdict and none of them is used, so the only
             // thing standing between this file and the unused list is the trash.
             $held = self::HELD_TRASH;

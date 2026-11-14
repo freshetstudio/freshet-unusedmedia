@@ -97,7 +97,7 @@ final class ReferenceIndex
         $table = self::table();
         $collate = $wpdb->get_charset_collate();
 
-        // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared -- DDL takes no placeholders; the table name is this plugin's own, built from $wpdb->prefix.
+        // phpcs:disable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- DDL takes no placeholders; the table name is this plugin's own, built from $wpdb->prefix.
         $wpdb->query(
             "CREATE TABLE IF NOT EXISTS {$table} (
                 id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
@@ -115,6 +115,7 @@ final class ReferenceIndex
                 KEY source_row (source_table, row_pk)
             ) {$collate}"
         );
+        // phpcs:enable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter
 
         Db::assertAnswered('index table');
     }
@@ -126,7 +127,7 @@ final class ReferenceIndex
 
         $table = self::table();
 
-        // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared -- SHOW TABLES LIKE, value bound below.
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- SHOW TABLES LIKE, value bound below.
         $found = Db::value('index table', $wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $wpdb->esc_like($table))));
 
         return $found === $table;
@@ -163,7 +164,7 @@ final class ReferenceIndex
 
         $table = self::table();
 
-        // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared -- table name is this plugin's own, built from $wpdb->prefix.
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- table name is this plugin's own, built from $wpdb->prefix.
         $wpdb->query("DELETE FROM {$table}");
 
         Db::assertAnswered('index reset');
@@ -188,12 +189,13 @@ final class ReferenceIndex
 
         $table = self::table();
 
-        // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared -- table name is this plugin's own; both values bound via prepare().
+        // phpcs:disable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- table name is this plugin's own; both values bound via prepare().
         $wpdb->query($wpdb->prepare(
             "DELETE FROM {$table} WHERE source_table = %s AND row_pk > %d",
             $sourceTable,
             $afterPk
         ));
+        // phpcs:enable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter
 
         Db::assertAnswered('index rewind');
     }
@@ -205,7 +207,7 @@ final class ReferenceIndex
 
         $table = self::table();
 
-        // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared -- table name is this plugin's own, built from $wpdb->prefix.
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- table name is this plugin's own, built from $wpdb->prefix.
         $wpdb->query("DROP TABLE IF EXISTS {$table}");
     }
 
@@ -269,7 +271,7 @@ final class ReferenceIndex
                         (attachment_id,source_table,row_pk,meta_key,detector,object_type,object_id,match_type,confidence)
                     VALUES {$placeholders}";
 
-            // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared -- placeholders built above, every value bound via prepare().
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- placeholders built above, every value bound via prepare().
             $wpdb->query($wpdb->prepare($sql, ...$params));
 
             Db::assertAnswered('index write');
@@ -289,7 +291,7 @@ final class ReferenceIndex
 
         $table = self::table();
 
-        // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared -- table name is this plugin's own; no user input.
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- table name is this plugin's own; no user input.
         return (int) Db::value('index size', $wpdb->get_var("SELECT COUNT(*) FROM {$table}"));
     }
 
@@ -329,7 +331,7 @@ final class ReferenceIndex
                     FROM {$table}
                     WHERE attachment_id IN ({$placeholders})";
 
-            // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared -- placeholders built above, every value bound via prepare().
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- placeholders built above, every value bound via prepare().
             $rows = Db::rows('index lookup', $wpdb->get_results($wpdb->prepare($sql, ...$chunk)));
 
             // Marked primed only once the read has answered. A failure leaves

@@ -123,12 +123,14 @@ final class OrphanExport
         // stopped early instead (freshet-152).
         try {
             OrphanStore::each(static function (array $row) use ($out): void {
-                fputcsv($out, [
+                // Paths come from upload filenames; CsvCell keeps them text
+                // when the list is opened in a spreadsheet (freshet-488).
+                fputcsv($out, CsvCell::row([
                     $row['path'],
                     (string) $row['bytes'],
                     $row['referenced'] === null ? '' : ($row['referenced'] ? 'yes' : 'no'),
                     implode(' ', $row['post_ids']),
-                ], ',', '"', '');
+                ]), ',', '"', '');
             });
         } catch (QueryFailed) {
             fputcsv($out, [

@@ -204,8 +204,8 @@ final class ScanState
         $state['cursor'] = $cursor;
         $state['done'] += $processed;
         $state['errors'] += $errors;
-        $state['dirs_read'] += (int) ($dirs['read'] ?? 0);
-        $state['dirs_unread'] += (int) ($dirs['unread'] ?? 0);
+        $state['dirs_read'] += $dirs['read'];
+        $state['dirs_unread'] += $dirs['unread'];
         $state['elapsed'] += max(0.0, $elapsed);
 
         foreach (self::timings($timing) as $detectorId => $seconds) {

@@ -163,6 +163,7 @@ final class OrphanSizes
         $files = [];
 
         foreach (array_keys($candidates) as $entry) {
+            // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- the path can vanish between listing and reading; the result is checked against false, which is the error handling.
             $bytes = @filesize(dirname($absolute) . '/' . $entry);
             $files[$entry] = $bytes === false ? 0 : $bytes;
         }
@@ -208,6 +209,7 @@ final class OrphanSizes
             return 'not-a-size';
         }
 
+        // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- the path can vanish between listing and reading; the result is checked against false, which is the error handling.
         $listing = @scandir(dirname($absolute), SCANDIR_SORT_NONE);
         [$present] = self::split(is_array($listing) ? array_diff($listing, ['.', '..']) : []);
 
@@ -435,6 +437,7 @@ final class OrphanSizes
             ? ['f.meta_value NOT LIKE %s', '%/%']
             : ['f.meta_value LIKE %s', $wpdb->esc_like($dir . '/') . '%'];
 
+        // phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- placeholder carried by the fragment; value bound. $where[0] is one of two literals above, each carrying its own %s, and $where[1] is the value bound to it.
         $sql = $wpdb->prepare(
             "SELECT m.meta_value FROM {$wpdb->postmeta} m"
             . " INNER JOIN {$wpdb->postmeta} f ON f.post_id = m.post_id AND f.meta_key = %s"
@@ -443,8 +446,9 @@ final class OrphanSizes
             self::META_DATA,
             $where[1]
         );
+        // phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber
 
-        // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery -- prepared above; one read per directory that still holds a candidate.
+        // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery, PluginCheck.Security.DirectDB.UnescapedDBParameter -- prepared above; one read per directory that still holds a candidate.
         $blobs = (array) $wpdb->get_col($sql);
 
         $stems = [];

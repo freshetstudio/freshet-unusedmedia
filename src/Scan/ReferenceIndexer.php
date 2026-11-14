@@ -526,7 +526,7 @@ final class ReferenceIndexer
 
         [$sql, $params] = $this->pageSql($read, $after, self::PAGE);
 
-        // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared -- composed from the read's own pieces below; every value bound via prepare().
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- composed from the read's own pieces below; every value bound via prepare().
         return Db::rows('index ' . $read['read'], $wpdb->get_results($wpdb->prepare($sql, ...$params)));
     }
 
@@ -575,7 +575,7 @@ final class ReferenceIndexer
             foreach ($reads as $read) {
                 [$sql, $params] = $this->countSql($read);
 
-                // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared -- composed from the read's own pieces below; every value bound via prepare().
+                // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- composed from the read's own pieces below; every value bound via prepare().
                 $count = $params === [] ? $wpdb->get_var($sql) : $wpdb->get_var($wpdb->prepare($sql, ...$params));
 
                 $total += (int) Db::value('index count ' . $read['read'], $count);

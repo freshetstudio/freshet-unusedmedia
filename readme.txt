@@ -4,7 +4,7 @@ Tags: unused media, unused images, media library, cleanup, attachments
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 1.3.1
+Stable tag: 1.3.2
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -140,6 +140,10 @@ Write to the address on [freshet.studio/support](https://freshet.studio/support?
 
 == Changelog ==
 
+= 1.3.2 =
+* **The Usage panel no longer shows anyone where a file is used in places they can't open.** Everyone who can upload files sees the panel and its **Check usage** button, and it listed every reference the scan found — including the titles of other people's private posts and drafts, the names of commenters awaiting moderation, and the internal names of settings. An administrator still sees all of it. Anyone else now sees a reference only where they could open the post, comment, category or profile it points to, plus one line saying how many more there are. Fresh checks by anyone who is not an administrator are limited to 30 every ten minutes, so the button can't be used to load the server.
+* **A spreadsheet opening an exported CSV no longer runs a cell as a formula.** A title or filename starting with `=`, `+`, `-` or `@` went into the export as it was, and a spreadsheet could read it as a formula. Such cells now start with an apostrophe, which shows the text and runs nothing.
+
 = 1.3.1 =
 * **"Content has changed since" now notices more than a post being saved.** The note under the last scan only heard edits made in the post editor, so an import, a category description, a custom field, a widget or a setting changed after the scan left it saying the results were current. It now hears a change to anything the scan reads — posts and their fields, categories and tags, settings, user profiles and comments — including deletions. WordPress's own housekeeping, the kind it does while a page is merely open, is left out so the note still means something. A change made by a direct database query, outside WordPress, is still not seen.
 
@@ -217,44 +221,5 @@ The ID change is the one that can go the other way, and it is worth a sentence. 
 * Deleting from a library where several entries share one file is substantially faster: each file's checks now run once for the whole group instead of once per entry. On a large library a five-file request fell from about 102 seconds to 70.
 * A scan whose attachments hop between upload folders no longer re-reads a folder for every attachment, so scanning a library whose uploads are not in folder order is faster.
 
-= 1.0.3 =
-* **A failed database read no longer counts as "nothing references this file".** A query that errored used to be indistinguishable from one that honestly found nothing, so a file could be recorded unused because the check never actually ran. A file whose check failed is now left unscanned instead of judged, the scan reports how many checks failed, and a deletion refuses any file it could not re-check.
-* **Deleting one library entry can no longer remove a file another entry still stands on.** Where an entry's resized copy or its pre-scale original was itself uploaded separately, the two entries are separate groups that can honestly reach opposite verdicts. The delete pass now asks who else stands on each file and skips it rather than unlinking it.
-* **A deletion now finishes inside the time PHP gives it.** Every file is re-checked immediately before it goes, and on a large library that could run a batch past the host's time limit — leaving you with no report of what was and was not removed. A batch now stops on a file boundary, says how many files it did not reach, and the next batch carries on from there. Nothing is half-deleted and no check is skipped to make it fit.
-* **The scan says when it cannot read a library's files from disk**, on the Scan tab and in the WP-CLI summary. Where media is offloaded to remote storage, the leftover-thumbnail protection cannot run: those files are judged on what the library records about them and nothing else, so an image whose old thumbnail is still on a page can be reported as unused.
-* Files that an in-admin image edit replaced, and old sizes a theme change stopped generating, still count as names of the image they came from — so a page still pointing at one keeps that image in use.
-* A new "sizes with no original" section lists resized files left on disk with no library entry behind them. They are not counted, not judged and not offered for deletion — there is no entry to judge them with.
-* That list no longer includes an upload whose own filename happens to end in dimensions (`logo-300x200.png`, uploaded as it is), nor a size the entry's own metadata still names.
-* A block that stores its attachment as a plain ID is detected wherever the block markup is kept — a block widget, a theme mod, a stored template in an option, or a custom field — and not only in post content.
-* A link to a file's own attachment page is read as a reference in custom fields, widgets, theme mods, term descriptions and comments, where before only post content read it.
-* Two uploads cut from the same image no longer answer for each other's replaced files, so the unused count and the Usage badge stop reporting a file as used with nothing on the site showing it.
-
-= 1.0.2 =
-* **Deletion now works on the file, not the attachment row.** Where two library entries point at the same file on disk, deleting one no longer removes a file the other still uses. The unused count, the unused list and the delete pass all group by file.
-* A Media Library row is judged by its file for the same reason, so the Usage column and the unused list can no longer disagree about one file.
-* A file uploaded in the last 24 hours now says it is held back on the library badge and in the evidence panel, instead of reading as used or showing nothing at all.
-* The evidence panel says why a file is being held back, instead of leaving the reason blank.
-* Both listings sort from their own column headers.
-* The unused figure is sent back with every delete batch, so the count on screen stays right through a long deletion.
-* Detects an ID inside JSON however it is spaced — pretty-printed with spaces around the colon, or written as a member of a compact array like `[12,34]` — in post content, meta and options alike.
-* Detects an ID stored as a quoted string where only a bare number was recognised before.
-* Searches a namespaced block's whole attribute object rather than only its `data` key: a file referenced as `{"imageId":123}` by a custom block used to scan as unused.
-* Scans term descriptions — an image pasted into a category, tag or product-category description used to read as unused.
-* Reads a link to a file's own attachment page as a reference.
-* A value that refers back to itself can no longer hang a scan — some multilingual plugins store one, and the scan used to run until it exhausted memory.
-* The WP-CLI scan releases each batch's caches, so memory stays flat across a large library.
-* A page of the unused list resolves its files in one query instead of one per row.
-
-= 1.0.1 =
-* Detects field values stored inside ACF block markup, which carry no URL and were previously invisible.
-* Detects IDs in shortcode attributes beyond `[gallery]` — `[playlist]` and page-builder shortcodes included.
-* Detects IDs inside JSON stored in meta and options under any key, including JSON nested in serialized settings.
-* Scans comments and comment meta, and post excerpts.
-* Counts autosaves (unsaved edits) as usage; old revisions still do not count.
-* Matches percent-encoded and JSON-escaped spellings of non-ASCII filenames, and alternate-format (WebP/AVIF) sources recorded in attachment metadata.
-* Files uploaded in the last 24 hours count as in use (`freshet_unusedmedia_upload_grace` to tune).
-* Full-scan batches stop before the PHP time limit and resume from the last completed file, so large libraries always make progress (`freshet_unusedmedia_batch_seconds` to tune).
-* Text domain renamed to freshet-unused-media to match the wordpress.org plugin slug.
-
-= 1.0.0 =
-* Initial release: usage scanning across postmeta (ACF, Elementor, WooCommerce, featured images), post content, options/theme mods, term meta and user meta; Media Library usage column and filter; evidence meta box; batched full-library scan; safe selected/all deletion with pre-delete re-verification.
+= Earlier =
+* 1.0.0 to 1.0.3 — the first release, then the detection and deletion-safety work that followed it. Their full notes are in the readme of each of those versions.

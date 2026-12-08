@@ -208,6 +208,11 @@ final class Scanner
             && $state->indexIsComplete()
             && StaleIndex::covers($attachmentId, $state);
 
+        // A scan that asks the site itself reads its galleries again too.
+        if (!$indexed) {
+            AttachedDetector::forget();
+        }
+
         try {
             foreach ($detectors as $detector) {
                 // The only measurement in the scan, and it is a subtraction

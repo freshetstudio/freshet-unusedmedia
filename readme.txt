@@ -1,24 +1,31 @@
 === Freshet Unused Media ===
 Contributors: kristoffbertram
-Tags: unused media, unused images, media library, cleanup, attachments
+Tags: unused media, unattached media, unused attachments, unused images, delete unused images
 Requires at least: 6.5
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 1.3.2
+Stable tag: 1.3.3
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Find unused media and unused images in the WordPress media library — checks ACF, page builders, options and raw URLs — and safely delete what isn't.
+Finds unused media and unused images in the media library — checks ACF, page builders, options and raw URLs — and safely deletes what isn't used.
 
 == Description ==
 
+Freshet Unused Media finds the files in your media library that nothing on your site uses, shows the evidence for every file, and deletes the unused ones safely.
+
 WordPress' own "Uploaded to" column only tracks where a file was first attached — it says nothing about where a file is actually *used*. Files referenced from ACF fields, featured images, galleries, widgets, the customizer logo, WooCommerce product galleries or plain URLs in content all look "unattached", and genuinely unused files look no different from files your site depends on.
 
-Freshet Unused Media scans everywhere a reference can hide and tells you, per attachment, exactly where it is used — or that it provably isn't.
+It scans everywhere a reference can hide and tells you, per attachment, exactly where it is used — or that it provably isn't.
 
-A media library cleaner that shows its evidence: find unused images, delete or remove unused media, clean up the media library and free up disk space — without deleting a file something still shows.
+= What it does =
 
-**What it detects**
+* A **Usage column** in the Media Library (list mode) with a per-file "Check usage" action
+* A **Usage meta box** on the attachment screen showing the evidence: which post, which field, which option — with edit links
+* A **full-library scan** on the plugin's own **Unused Media** screen, directly below Media in the admin menu, that batches through your library in the browser and can be stopped and picked up later
+* **Safe deletion**: delete selected or all unused files, each one re-checked before it goes
+
+= What it detects =
 
 * ACF fields: image, gallery, file — including serialized values and repeater/flexible sub-fields, verified via ACF's own field-key meta
 * ACF blocks: field values stored inside the block markup, where no URL is ever written
@@ -32,14 +39,7 @@ A media library cleaner that shows its evidence: find unused images, delete or r
 * Comments and comment meta (a file linked in a reply, review photos)
 * Excerpts, and unsaved edits held in autosaves
 
-**How it works**
-
-* A **Usage column** in the Media Library (list mode) with a per-file "Check usage" action
-* A **Usage meta box** on the attachment screen showing the evidence: which post, which field, which option — with edit links
-* A **full-library scan** on the plugin's own **Unused Media** screen, directly below Media in the admin menu, that batches through your library in the browser and can be stopped and picked up later
-* **Safe deletion**: delete selected or all unused files, each one re-checked before it goes
-
-**Why the answer can be trusted**
+= Why the answer can be trusted =
 
 Deleting media is destructive, so the scan is built to be wrong in one direction only — towards keeping the file.
 
@@ -51,7 +51,7 @@ Deleting media is destructive, so the scan is built to be wrong in one direction
 * **The reading is dated, and the screen says so.** A scan reads the site's content once and then answers file by file out of that reading, which on a large library takes hours. So the unused list describes the site as the scan read it rather than as it is this second, and both tabs print the moment it was read. A reference written while the scan was still walking the library is picked up by the next scan — and in the meantime the re-check above is what refuses to delete the file.
 * **The blind spot is written down.** References kept inside a plugin's own custom database tables cannot be found by any query-based scanner, and the FAQ below names that limit rather than leaving you to discover it.
 
-**How it stays safe**
+= How it stays safe =
 
 The list above is what a reader can check for themselves. Underneath it are the parts that cost a file if they are wrong.
 
@@ -67,7 +67,20 @@ The "Uploaded to" relation itself is shown as informational evidence but never c
 
 Thoroughness is the point rather than speed: a first full scan of a large library can take hours rather than minutes. It runs in batches that stop before the PHP time limit and resume where they left off, so a scan always makes progress and can be stopped and picked up later. Two limits on that are worth saying out loud. **Every scan is a full scan** — there is no incremental mode, so the second scan of a library costs what the first one did. And a scan left idle for more than a day reads the site's content again when you resume it, rather than finishing a listing onto a reading that old; that window is configurable, below.
 
-**Extensible**
+= Who it's for =
+
+Site owners and developers with a long-lived media library — years of uploads, several editors, ACF or a page builder — who want the disk space back without deleting a file a page still shows.
+
+= Works with =
+
+* ACF: image, gallery and file fields, repeaters and flexible content, ACF blocks, and ACF fields on terms and users.
+* The block editor and the classic editor, widgets and the customizer.
+* WooCommerce product galleries and featured images, Elementor page data, and page-builder shortcodes that store an attachment ID.
+* Media served from a CDN: blocks are read by their own settings, so a rewritten image address still counts as a use.
+* `MEDIA_TRASH`, so a deletion can go to the trash instead of being permanent.
+* WordPress 6.5 or later, PHP 8.1 or later. Multisite is untested; see the FAQ.
+
+= Extending it =
 
 Site-specific detectors can be added via the `freshet_unusedmedia_detectors` filter, with a complete worked example — a detector reading a plugin's own custom table — in `README.md` in the plugin's source repository; `freshet_unusedmedia_is_used` gets the final say on any status; `freshet_unusedmedia_batch_size` and `freshet_unusedmedia_batch_seconds` tune scan batches; `freshet_unusedmedia_upload_grace` sets the recent-upload window in seconds (0 disables it); `freshet_unusedmedia_index_max_age` sets how long a scan's reading of the site may sit idle before resuming it reads the site again instead (default 24 hours, 0 disables the check).
 
@@ -105,6 +118,10 @@ No. Deleting on the strength of the Unattached filter deletes files that are in 
 
 Unattached only means the file was not uploaded from inside a post editor. WordPress records the post you were editing at upload time and nothing else, so a file used in a custom field, a page builder, a widget or a theme setting is shown as unattached while being displayed on the site every day. This plugin reads the places a file is actually referenced from: post content, custom fields (ACF included), featured images, galleries, options and theme mods, widgets, term and user meta, comments and raw URLs. "Uploaded to" is shown as information but never counts as usage.
 
+= Does it find unused attachments that are not images? =
+
+Yes. PDFs, documents, audio and video are checked in the same places and judged the same way as images: a file with no reference anywhere is listed as unused, with the evidence, and nothing goes until you delete it.
+
 = How long does a full scan take? =
 
 Longer than a scanner that only looks at the "Uploaded to" column, because it looks everywhere else as well. On a large library the first full scan is measured in hours, not minutes. It runs in batches from the **Unused Media** screen, each batch stops before the PHP time limit and the next one resumes from the last completed file, so the scan always makes progress and can be stopped and picked up later. Every scan is a full scan: the stored results are what the lists are drawn from, but a new scan reads the whole library again rather than only what has changed since, so a second scan costs what the first one did. Nothing runs on a schedule — a scan happens when you start one.
@@ -139,6 +156,9 @@ Write to the address on [freshet.studio/support](https://freshet.studio/support?
 6. The Media Library list view with the Usage column and the usage status filter, including files attached to a page and still referenced nowhere.
 
 == Changelog ==
+
+= 1.3.3 =
+* **An image shown by a gallery that displays a post's attached images is no longer reported unused.** A `[gallery]` shortcode with no list of images, `[gallery id="…"]` pointing at another post, and a Gallery block set to use the attached images all show files without naming one, so the scan found no reference and offered them for deletion. Those images now count as used. Scan again to update results you already have.
 
 = 1.3.2 =
 * **The Usage panel no longer shows anyone where a file is used in places they can't open.** Everyone who can upload files sees the panel and its **Check usage** button, and it listed every reference the scan found — including the titles of other people's private posts and drafts, the names of commenters awaiting moderation, and the internal names of settings. An administrator still sees all of it. Anyone else now sees a reference only where they could open the post, comment, category or profile it points to, plus one line saying how many more there are. Fresh checks by anyone who is not an administrator are limited to 30 every ten minutes, so the button can't be used to load the server.
@@ -176,50 +196,4 @@ The three detection changes above each move a file from *unused* to *used*, and 
 
 The ID change is the one that can go the other way, and it is worth a sentence. A file whose **only** evidence was one of the numbers described above — nothing but a reading time, a quota, a dropdown value, a figure out of the plugin's own notes — has no evidence left, so it can appear on the unused list where it did not before. That is the correction, not a side effect: the file was never on a page. A file with any real reference, or any reference nobody can vouch for either way, is kept exactly as it was. Re-run a scan after updating, and read the unused list before deleting from it, which is what the evidence under each file is for.
 
-= 1.1.0 =
-* **"Delete selected" is no longer live until you have ticked something.** Pressing it with an empty selection used to ask you to confirm a deletion, then report "Deleted 0, skipped 0, failed 0" as a success — two steps that both read as if something had happened. The button now starts disabled and says what to do if you hover it, and lights up the moment a row in that list is ticked.
-* **The screens explain themselves a great deal less.** The Usage box on the Edit Media screen has lost five of its six paragraphs: each of them restated the badge sitting directly above it ("Not scanned yet." under *Not scanned*, "No references found anywhere." under *Unused*). What is left is the one paragraph that names the other library entry holding a shared file, because it carries the only link to it. The Scan tab has lost everything below the scan button — the list of the places a scan looks, the line about ambiguity counting as used, the two reasons to run it again — and the In trash section is down from a lead and three points to the one sentence you could not have read off the screen. Nothing about what the plugin detects, judges or deletes has changed; the caveat about files uploaded in the last 24 hours now lives only on the Unused tab, which is the screen you are on when you go hunting for one.
-* **The delete confirmations count in the right unit, and now have a singular.** They said "attachments" for a figure that has always counted files, and a list filtered down to one file asked "Delete all 1 unused files matching the current filter?".
-
-= 1.0.10 =
-* **Media → Usage puts the scan button where the scan is.** The Scan tab now reads figures, when the last scan finished, then the button — the three paragraphs explaining what the scan looks at have moved below it, where they are still there to read and no longer sit between you and the thing you came to press.
-* **A rule now separates the unused files from the ones in the trash**, so the In trash section reads as the different set it is rather than as more of the list above it.
-
-= 1.0.9 =
-* **Less explaining, more screen.** Media → Usage has lost the paragraphs that described what the lists already show: the intro above Used files, the note list above Unused files, and the two paragraphs around the Space figures. What is left is the heading, the figures and the files.
-* **The file lists now look like the Media Library.** Thumbnail on the left with the title beside it and the filename under the title — the same arrangement WordPress uses on Media → Library, instead of the filename dropping to a line of its own below the thumbnail.
-* **"Delete all unused" is a filled red button** rather than red text, so it can be found on the heading row without reading for it.
-
-= 1.0.8 =
-* **Scans now show how far along they are and how long is left.** While a scan runs, the bar under Media → Usage says how many attachments it has done out of how many, how long it has been scanning, roughly how much of it is left, and which check the time is going into — "checking post content", "checking custom fields". A scan of a big library no longer looks like a screen that has stopped responding.
-* **The estimate counts only the time the scan actually spent.** Stopping a scan and resuming it tomorrow does not make it claim a week's work: the hours nobody was scanning are not in the figure.
-* **A finished scan says what it cost** — how long it took, and how the time was split across the checks ("post content 41%, custom fields 33%, …"). It stays on the screen after the scan, which is where the question is actually asked: before starting the next one.
-* The plugin's header strip on Media → Usage now sits flush at the top of the screen and runs its full width, instead of starting a short way in with a gap above it.
-
-= 1.0.7 =
-* **The listing, not the scanner.** Nothing about how the plugin scans or deletes has changed since 1.0.6. This release carries the wordpress.org listing: a readme that says what the plugin does in the words people search for — find unused media and unused images, clean up the media library — with three new FAQ entries on deleting unused images, on why bulk-deleting "unattached" files is unsafe, and on how this differs from the Unattached filter; five real screenshots of the Scan tab, the Unused tab, the Usage column and the Usage box; and a Playground blueprint so the plugin can be tried in the browser from the listing.
-
-= 1.0.6 =
-* **Files whose every library entry is in the trash are listed in their own "In trash" section** under the unused list, with their own count and their own checkboxes. Trashing an entry removes no file, so a binned file a page still shows is held back there rather than offered, and one the scan has not reached is shown as not scanned; erasing one from this section is the permanent half of the media trash. The unused list, its count and its delete pool are the library's and do not move.
-* The plugin no longer registers its own translation loader — WordPress loads wordpress.org language packs itself.
-
-= 1.0.5 =
-* **A folder whose name is written in a different case is now read once.** The claims index looked a directory up case-sensitively while the database folded case, so on a server that treats `2026/09` and `2026/09` as one folder the same files could be read under two scopes — and a file's own claim could be missed. One scope per folder now, however it is spelled.
-* **A file's question is asked once per batch rather than once per row standing on it.** Where several library entries share one file on disk, the scan repeated the same reads for each of them. The answer is shared across the batch now: the same verdict, measurably less work on libraries where copies are common.
-* **Housekeeping.** A translator note on the Unused label's placeholder, and the wordpress.org listing artwork.
-
-= 1.0.4 =
-* **A reference written in a different case now counts.** Rows naming a file or an ID are fetched case-insensitively by the database and were then thrown away by a case-sensitive check — so a link written `HERO.JPG` against a file stored `hero.jpg`, or markup carrying `DATA-ID="123"`, kept nothing in use and the file was offered for deletion. Both halves agree now, accented filenames included.
-* **Two spellings of one filename are no longer counted as one library entry.** The database folds case where the plugin did not, so `Hero-Banner.jpg` and `HERO-BANNER.jpg` were one group in the count and two in the list. Each is its own file now, and where the server's filesystem would treat them as the same file a deletion refuses it rather than removing a file the other entry still stands on.
-* **A count that could not be read now says so instead of reading zero.** Where a query failed, the Scan tab reported "Unused: 0" for a library it had not managed to look at. The figures now stand at a dash under an error notice, a listing that could not be read is not drawn at all — so there is no empty table and no Delete all button naming a set nobody counted — and `wp freshet-unusedmedia scan` ends on an error instead of a success line, leaving `--resume` to carry on from the last completed batch.
-* **Delete all now reports as much as the checkbox form.** Its progress bar sat at 0% for the whole run and rendered below the table, out of sight of the button that started it, so a long deletion looked like a screen that had stopped responding. The bar now sits under the button and shows real progress, and the completion message names what was deleted, skipped and failed, and how many files the run did not reach.
-* **A file another library entry stands on is now held back at the scan, not only at the delete.** Where one entry's resized copy or pre-scale original was itself uploaded separately, the file read as unused, was listed, and was then quietly skipped when you tried to delete it. It now comes back used, with the reason on its own row and the entry that would lose a file named in the evidence panel.
-* **An attachment's own description and caption are searched.** WordPress keeps both on the attachment itself, and the scan excluded those rows outright — so a file referenced only from another upload's description or caption was reported unused.
-* A file named only by an unsaved draft's custom fields now counts as in use, the way one named in that draft's text already did. Old revisions still do not count.
-* An image pasted into a comment out of the block editor is recognised by the ID the editor writes (`class="wp-image-123"`), where only a plain file URL or an attachment-page link was read before.
-* **The Scan tab leads with its figures.** The three numbers the tab exists for sat at body size between two paragraphs of helper text; they now open the section, with the scan's timestamp and everything that qualifies them underneath. The explanatory copy on both tabs is shorter and reads as points rather than paragraphs, with nothing it said dropped.
-* Deleting from a library where several entries share one file is substantially faster: each file's checks now run once for the whole group instead of once per entry. On a large library a five-file request fell from about 102 seconds to 70.
-* A scan whose attachments hop between upload folders no longer re-reads a folder for every attachment, so scanning a library whose uploads are not in folder order is faster.
-
-= Earlier =
-* 1.0.0 to 1.0.3 — the first release, then the detection and deletion-safety work that followed it. Their full notes are in the readme of each of those versions.
+Earlier versions, 1.1.0 back to 1.0.0, are listed in `changelog.txt` inside the plugin.

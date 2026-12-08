@@ -152,6 +152,14 @@ final class AttachmentContext
                 $names[] = wp_basename((string) $meta['original_image']);
             }
 
+            // Companions of a client-side conversion (WP 7.2): the source file,
+            // and the video and poster made from an animated image.
+            foreach (['source_image', 'animated_video', 'animated_video_poster'] as $key) {
+                if (!empty($meta[$key]) && is_string($meta[$key])) {
+                    $names[] = wp_basename($meta[$key]);
+                }
+            }
+
             // Alternate-mime copies of the original (WebP/AVIF generators).
             foreach ((array) ($meta['sources'] ?? []) as $source) {
                 if (is_array($source) && !empty($source['file'])) {
